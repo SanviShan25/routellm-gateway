@@ -18,3 +18,5 @@ cache: { enabled: true, similarity_threshold: 0.9 }
 static_teams:
   - { name: asksql,     api_keys: ["rlg-demo-asksql"],     monthly_budget_usd: 50, pii_mode: redact }
   - { name: reviewcrew, api_keys: ["rlg-demo-reviewcrew"], monthly_budget_usd: 50, pii_mode: redact }
+  - { name: intern,     api_keys: ["rlg-demo-intern"],     monthly_budget_usd: 1, rpm: 3, pii_mode: block }
+  - { name: pilot,      api_keys: ["rlg-demo-pilot"],      monthly_budget_usd: 0.00002, pii_mode: redact }

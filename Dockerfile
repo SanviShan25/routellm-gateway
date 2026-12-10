@@ -15,6 +15,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
  && useradd --system --uid 10001 routellm
 COPY --from=build /out/ /usr/local/bin/
 COPY config/ /etc/routellm/
+COPY bench/workload.jsonl /etc/routellm/bench/workload.jsonl
 USER routellm
 EXPOSE 8080
 HEALTHCHECK --interval=5s --timeout=2s --retries=20 CMD curl -fsS http://127.0.0.1:8080/healthz || exit 1

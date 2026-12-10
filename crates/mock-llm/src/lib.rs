@@ -231,7 +231,8 @@ async fn pre(state: &MockState, sc: &Scenario, anthropic: bool) -> Option<Respon
     }
     let status = match sc {
         Scenario::Status(s) => Some(*s),
-        Scenario::Flaky(p) if n % 100 < *p => Some(503),
+        // 37 is coprime with 100, so failures are spread evenly instead of in a burst.
+        Scenario::Flaky(p) if (n * 37) % 100 < *p => Some(503),
         _ => None,
     };
     status.map(|s| {

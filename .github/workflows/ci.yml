@@ -75,7 +75,11 @@ jobs:
       - name: Smoke test
         run: scripts/smoke.sh
       - name: Benchmark (short run, mock providers)
-        run: docker compose run --rm --entrypoint bench mock-llm --gateway http://gateway:8080 --direct http://mock-llm:9000 --key rlg-demo-asksql --requests 2000 --concurrency 16 --out /tmp/bench.json
+        run: >-
+          docker compose run --rm --entrypoint bench mock-llm
+          --gateway http://gateway:8080 --direct http://mock-llm:9000 --key rlg-demo-asksql
+          --model mock-gpt-4o --cache-model auto --workload /etc/routellm/bench/workload.jsonl
+          --requests 2000 --concurrency 16 --warmup 100 --cache-requests 500
       - name: Logs on failure
         if: failure()
         run: docker compose logs --tail 200

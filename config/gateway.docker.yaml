@@ -64,5 +64,5 @@ telemetry:
 # Demo keys so `docker compose up` works immediately. Create real teams and keys
 # through the admin API (see README); those live in Postgres.
 static_teams:
-  - { name: asksql,     api_keys: ["${ASKSQL_KEY:-rlg-demo-asksql}"],     monthly_budget_usd: 50, pii_mode: redact }
+  - { name: asksql,     api_keys: ["${ASKSQL_KEY:-rlg-demo-asksql}"],     monthly_budget_usd: 50, rpm: 6000, pii_mode: redact }
   - { name: reviewcrew, api_keys: ["${REVIEWCREW_KEY:-rlg-demo-reviewcrew}"], monthly_budget_usd: 50, pii_mode: redact }

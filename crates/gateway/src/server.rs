@@ -244,7 +244,7 @@ async fn handle(st: &Shared, headers: &HeaderMap, body: &[u8], ctx: &mut Ctx) ->
         }
         Ok(Admission::BudgetExceeded { spent_usd, budget_usd }) => {
             return Err(ApiError::budget_exceeded(format!(
-                "team {} has spent ${spent_usd:.4} of its ${budget_usd:.2} monthly budget",
+                "team {} has spent ${spent_usd:.6} of its ${budget_usd} monthly budget",
                 team.name
             )));
         }
