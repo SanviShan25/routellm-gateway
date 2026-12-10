@@ -1,0 +1,220 @@
+{"q": "Can  you  show  me  what  are  the  top  10  customers  by  revenue  in  2024  please", "intent": "i0", "kind": "light"}
+{"q": "Hey, what are the top 10 customers by revenue in 2024??", "intent": "i0", "kind": "light"}
+{"q": "Hey, what are top 10 customers by revenue in 2024??", "intent": "i0", "kind": "light"}
+{"q": "What  are  top  10  customers  by  revenue  in  2024?", "intent": "i0", "kind": "light"}
+{"q": "What Are The Top 10 Customers By Revenue In 2024 please", "intent": "i0", "kind": "light"}
+{"q": "What are the top 10 customers by revenue in 2024?", "intent": "i0", "kind": "exact"}
+{"q": "Which ten clients brought in the most money during 2024?", "intent": "i0", "kind": "hard"}
+{"q": "Could you find how many orders were shipped late last month", "intent": "i1", "kind": "light"}
+{"q": "How many orders were shipped late last month?", "intent": "i1", "kind": "exact"}
+{"q": "I want to know how many orders were shipped late last month?", "intent": "i1", "kind": "light"}
+{"q": "Please  tell  me  how  many  orders  were  shipped  late  last  month", "intent": "i1", "kind": "light"}
+{"q": "Please  tell  me  how  many  orders  were  shipped  late  last  month??", "intent": "i1", "kind": "light"}
+{"q": "Please tell me how many orders were shipped late last month", "intent": "i1", "kind": "light"}
+{"q": "Count of delayed shipments in the previous month", "intent": "i1", "kind": "hard"}
+{"q": "Can you show me what is the average order value by region", "intent": "i2", "kind": "light"}
+{"q": "Can you show me what is the average order value by region thanks", "intent": "i2", "kind": "light"}
+{"q": "Could you find what Is The Average Order Value By Region?", "intent": "i2", "kind": "light"}
+{"q": "Hey,  what  is  the  average  order  value  by  region", "intent": "i2", "kind": "light"}
+{"q": "I want to know what is the average order value by region please", "intent": "i2", "kind": "light"}
+{"q": "What is the average order value by region?", "intent": "i2", "kind": "exact"}
+{"q": "Mean basket size for each geographic area", "intent": "i2", "kind": "hard"}
+{"q": "Hey,  which  products  had  most  returns  last  quarter  thanks", "intent": "i3", "kind": "light"}
+{"q": "I want to know which products had most returns last quarter?", "intent": "i3", "kind": "light"}
+{"q": "I want to know which products had the most returns last quarter?", "intent": "i3", "kind": "light"}
+{"q": "Please  tell  me  which  products  had  the  most  returns  last  quarter  please", "intent": "i3", "kind": "light"}
+{"q": "Which  products  had  most  returns  last  quarter", "intent": "i3", "kind": "light"}
+{"q": "Which products had the most returns last quarter?", "intent": "i3", "kind": "exact"}
+{"q": "Items with the highest return volume in the prior quarter", "intent": "i3", "kind": "hard"}
+{"q": "Hey, show monthly active users for the last 6 months?", "intent": "i4", "kind": "light"}
+{"q": "Hey, show monthly active users for the last 6 months??", "intent": "i4", "kind": "light"}
+{"q": "I want to know show monthly active users for the last 6 months", "intent": "i4", "kind": "light"}
+{"q": "Please  tell  me  show  Monthly  Active  Users  For  The  Last  6  Months  thanks", "intent": "i4", "kind": "light"}
+{"q": "Please  tell  me  show  monthly  active  users  for  the  last  6  months??", "intent": "i4", "kind": "light"}
+{"q": "Show monthly active users for the last 6 months", "intent": "i4", "kind": "exact"}
+{"q": "MAU trend over the past half year", "intent": "i4", "kind": "hard"}
+{"q": "Can you show me what is the churn rate for premium subscribers please", "intent": "i5", "kind": "light"}
+{"q": "Please tell me what is churn rate for premium subscribers please", "intent": "i5", "kind": "light"}
+{"q": "Please tell me what is the churn rate for premium subscribers please", "intent": "i5", "kind": "light"}
+{"q": "What  is  the  churn  rate  for  premium  subscribers??", "intent": "i5", "kind": "light"}
+{"q": "What is the churn rate for premium subscribers thanks", "intent": "i5", "kind": "light"}
+{"q": "What is the churn rate for premium subscribers?", "intent": "i5", "kind": "exact"}
+{"q": "How many premium members cancelled, as a percentage?", "intent": "i5", "kind": "hard"}
+{"q": "Hey, list suppliers with delivery delays over 5 days please", "intent": "i6", "kind": "light"}
+{"q": "I want to know list suppliers with delivery delays over 5 days??", "intent": "i6", "kind": "light"}
+{"q": "List  suppliers  with  delivery  delays  over  5  days", "intent": "i6", "kind": "light"}
+{"q": "List suppliers with delivery delays over 5 days", "intent": "i6", "kind": "exact"}
+{"q": "Please tell me list suppliers with delivery delays over 5 days thanks", "intent": "i6", "kind": "light"}
+{"q": "list suppliers with delivery delays over 5 days?", "intent": "i6", "kind": "light"}
+{"q": "Vendors whose shipments were more than five days late", "intent": "i6", "kind": "hard"}
+{"q": "Can you show me what was total revenue in March 2025??", "intent": "i7", "kind": "light"}
+{"q": "Could you find what was total revenue in March 2025 please", "intent": "i7", "kind": "light"}
+{"q": "What was total revenue in March 2025", "intent": "i7", "kind": "light"}
+{"q": "What was total revenue in March 2025?", "intent": "i7", "kind": "exact"}
+{"q": "what was total revenue in march 2025 thanks", "intent": "i7", "kind": "light"}
+{"q": "what was total revenue in march 2025?", "intent": "i7", "kind": "light"}
+{"q": "How much did we earn in March 2025 overall?", "intent": "i7", "kind": "hard"}
+{"q": "Can you show me which sales reps closed the most deals this year?", "intent": "i8", "kind": "light"}
+{"q": "Could  you  find  which  sales  reps  closed  most  deals  this  year", "intent": "i8", "kind": "light"}
+{"q": "Could you find which Sales Reps Closed The Most Deals This Year?", "intent": "i8", "kind": "light"}
+{"q": "I want to know which sales reps closed most deals this year", "intent": "i8", "kind": "light"}
+{"q": "Which sales reps closed most deals this year please", "intent": "i8", "kind": "light"}
+{"q": "Which sales reps closed the most deals this year?", "intent": "i8", "kind": "exact"}
+{"q": "Top performing salespeople by number of won deals in 2025", "intent": "i8", "kind": "hard"}
+{"q": "Can you show me how many new signups came from organic search thanks", "intent": "i9", "kind": "light"}
+{"q": "Could you find how many new signups came from organic search??", "intent": "i9", "kind": "light"}
+{"q": "How many new signups came from organic search?", "intent": "i9", "kind": "exact"}
+{"q": "I  want  to  know  how  many  new  signups  came  from  organic  search", "intent": "i9", "kind": "light"}
+{"q": "I want to know how many new signups came from organic search thanks", "intent": "i9", "kind": "light"}
+{"q": "I want to know how many new signups came from organic search??", "intent": "i9", "kind": "light"}
+{"q": "Registrations attributed to unpaid search traffic", "intent": "i9", "kind": "hard"}
+{"q": "Can you show me what is the inventory level for each warehouse?", "intent": "i10", "kind": "light"}
+{"q": "I want to know what is the inventory level for each warehouse", "intent": "i10", "kind": "light"}
+{"q": "I want to know what is the inventory level for each warehouse?", "intent": "i10", "kind": "light"}
+{"q": "Please tell me what Is The Inventory Level For Each Warehouse", "intent": "i10", "kind": "light"}
+{"q": "What is the inventory level for each warehouse", "intent": "i10", "kind": "light"}
+{"q": "What is the inventory level for each warehouse?", "intent": "i10", "kind": "exact"}
+{"q": "Stock on hand per distribution center", "intent": "i10", "kind": "hard"}
+{"q": "Can  you  show  me  show  conversion  rate  by  marketing  channel?", "intent": "i11", "kind": "light"}
+{"q": "I want to know show conversion rate by marketing channel?", "intent": "i11", "kind": "light"}
+{"q": "Please tell me show conversion rate by marketing channel", "intent": "i11", "kind": "light"}
+{"q": "Please tell me show conversion rate by marketing channel?", "intent": "i11", "kind": "light"}
+{"q": "Show conversion rate by marketing channel", "intent": "i11", "kind": "exact"}
+{"q": "Show conversion rate by marketing channel??", "intent": "i11", "kind": "light"}
+{"q": "Percentage of visitors who bought, split by acquisition source", "intent": "i11", "kind": "hard"}
+{"q": "Hey, what are the 5 most viewed product pages please", "intent": "i12", "kind": "light"}
+{"q": "Hey, what are the 5 most viewed product pages?", "intent": "i12", "kind": "light"}
+{"q": "I  want  to  know  what  are  the  5  most  viewed  product  pages  thanks", "intent": "i12", "kind": "light"}
+{"q": "Please tell me what are the 5 most viewed product pages please", "intent": "i12", "kind": "light"}
+{"q": "What are the 5 most viewed product pages", "intent": "i12", "kind": "light"}
+{"q": "What are the 5 most viewed product pages?", "intent": "i12", "kind": "exact"}
+{"q": "Five product pages with the highest page views", "intent": "i12", "kind": "hard"}
+{"q": "Can you show me how many support tickets are still open please", "intent": "i13", "kind": "light"}
+{"q": "Can you show me how many support tickets are still open thanks", "intent": "i13", "kind": "light"}
+{"q": "Hey, how many support tickets are still open please", "intent": "i13", "kind": "light"}
+{"q": "How many support tickets are still open please", "intent": "i13", "kind": "light"}
+{"q": "How many support tickets are still open?", "intent": "i13", "kind": "exact"}
+{"q": "I want to know how many support tickets are still open thanks", "intent": "i13", "kind": "light"}
+{"q": "Count of unresolved customer service requests", "intent": "i13", "kind": "hard"}
+{"q": "Could  you  find  what  is  the  gross  margin  by  product  category??", "intent": "i14", "kind": "light"}
+{"q": "Please tell me what Is The Gross Margin By Product Category", "intent": "i14", "kind": "light"}
+{"q": "Please tell me what is gross margin by product category please", "intent": "i14", "kind": "light"}
+{"q": "Please tell me what is the gross margin by product category please", "intent": "i14", "kind": "light"}
+{"q": "What is the gross margin by product category?", "intent": "i14", "kind": "exact"}
+{"q": "what is gross margin by product category thanks", "intent": "i14", "kind": "light"}
+{"q": "Profitability after cost of goods for every category", "intent": "i14", "kind": "hard"}
+{"q": "Hey,  which  cities  have  the  highest  average  basket  size  please", "intent": "i15", "kind": "light"}
+{"q": "Hey, which Cities Have The Highest Average Basket Size thanks", "intent": "i15", "kind": "light"}
+{"q": "I want to know which cities have the highest average basket size", "intent": "i15", "kind": "light"}
+{"q": "I want to know which cities have the highest average basket size thanks", "intent": "i15", "kind": "light"}
+{"q": "Please tell me which cities have the highest average basket size??", "intent": "i15", "kind": "light"}
+{"q": "Which cities have the highest average basket size?", "intent": "i15", "kind": "exact"}
+{"q": "Locations where customers spend the most per order", "intent": "i15", "kind": "hard"}
+{"q": "Could you find how many customers made a repeat purchase in 2024 please", "intent": "i16", "kind": "light"}
+{"q": "Hey, how many customers made a repeat purchase in 2024 please", "intent": "i16", "kind": "light"}
+{"q": "Hey, how many customers made a repeat purchase in 2024?", "intent": "i16", "kind": "light"}
+{"q": "How many customers made a repeat purchase in 2024?", "intent": "i16", "kind": "exact"}
+{"q": "I want to know how many customers made a repeat purchase in 2024?", "intent": "i16", "kind": "light"}
+{"q": "Please tell me how many customers made a repeat purchase in 2024??", "intent": "i16", "kind": "light"}
+{"q": "Number of returning buyers during 2024", "intent": "i16", "kind": "hard"}
+{"q": "Can  you  show  me  what  is  the  refund  rate  for  electronics  please", "intent": "i17", "kind": "light"}
+{"q": "Could  you  find  what  is  the  refund  rate  for  electronics??", "intent": "i17", "kind": "light"}
+{"q": "Hey, what is refund rate for electronics??", "intent": "i17", "kind": "light"}
+{"q": "Please  tell  me  what  is  the  refund  rate  for  electronics  please", "intent": "i17", "kind": "light"}
+{"q": "What is refund rate for electronics thanks", "intent": "i17", "kind": "light"}
+{"q": "What is the refund rate for electronics?", "intent": "i17", "kind": "exact"}
+{"q": "Share of electronics orders that got refunded", "intent": "i17", "kind": "hard"}
+{"q": "Can you show me show daily revenue for the last 30 days thanks", "intent": "i18", "kind": "light"}
+{"q": "Could you find show daily revenue for the last 30 days", "intent": "i18", "kind": "light"}
+{"q": "Could you find show daily revenue for the last 30 days??", "intent": "i18", "kind": "light"}
+{"q": "I want to know show daily revenue for the last 30 days thanks", "intent": "i18", "kind": "light"}
+{"q": "Please tell me show daily revenue for the last 30 days please", "intent": "i18", "kind": "light"}
+{"q": "Show daily revenue for the last 30 days", "intent": "i18", "kind": "exact"}
+{"q": "Revenue per day over the past month", "intent": "i18", "kind": "hard"}
+{"q": "Can you show me which payment methods are used most often thanks", "intent": "i19", "kind": "light"}
+{"q": "Could  you  find  which  payment  methods  are  used  most  often  please", "intent": "i19", "kind": "light"}
+{"q": "Could you find which payment methods are used most often thanks", "intent": "i19", "kind": "light"}
+{"q": "Could you find which payment methods are used most often?", "intent": "i19", "kind": "light"}
+{"q": "Please tell me which Payment Methods Are Used Most Often?", "intent": "i19", "kind": "light"}
+{"q": "Which payment methods are used most often?", "intent": "i19", "kind": "exact"}
+{"q": "Most popular ways customers pay", "intent": "i19", "kind": "hard"}
+{"q": "Can you show me what is average delivery time per courier thanks", "intent": "i20", "kind": "light"}
+{"q": "Could you find what Is The Average Delivery Time Per Courier thanks", "intent": "i20", "kind": "light"}
+{"q": "I want to know what is average delivery time per courier??", "intent": "i20", "kind": "light"}
+{"q": "I want to know what is the average delivery time per courier thanks", "intent": "i20", "kind": "light"}
+{"q": "Please tell me what is the average delivery time per courier thanks", "intent": "i20", "kind": "light"}
+{"q": "What is the average delivery time per courier?", "intent": "i20", "kind": "exact"}
+{"q": "Mean shipping duration for each logistics partner", "intent": "i20", "kind": "hard"}
+{"q": "Could you find how Many Users Abandoned Their Cart This Week?", "intent": "i21", "kind": "light"}
+{"q": "How  many  users  abandoned  their  cart  this  week", "intent": "i21", "kind": "light"}
+{"q": "How  many  users  abandoned  their  cart  this  week  please", "intent": "i21", "kind": "light"}
+{"q": "How Many Users Abandoned Their Cart This Week thanks", "intent": "i21", "kind": "light"}
+{"q": "How many users abandoned their cart this week?", "intent": "i21", "kind": "exact"}
+{"q": "Please tell me how many users abandoned their cart this week please", "intent": "i21", "kind": "light"}
+{"q": "Checkout drop-offs in the current week", "intent": "i21", "kind": "hard"}
+{"q": "Can you show me list employees hired in the last 90 days thanks", "intent": "i22", "kind": "light"}
+{"q": "Could  you  find  list  employees  hired  in  the  last  90  days  thanks", "intent": "i22", "kind": "light"}
+{"q": "Hey,  list  employees  hired  in  the  last  90  days", "intent": "i22", "kind": "light"}
+{"q": "Hey,  list  employees  hired  in  the  last  90  days?", "intent": "i22", "kind": "light"}
+{"q": "I want to know list Employees Hired In The Last 90 Days", "intent": "i22", "kind": "light"}
+{"q": "List employees hired in the last 90 days", "intent": "i22", "kind": "exact"}
+{"q": "Staff who joined during the past three months", "intent": "i22", "kind": "hard"}
+{"q": "Hey, what is customer lifetime value by cohort please", "intent": "i23", "kind": "light"}
+{"q": "Hey, what is the customer lifetime value by cohort thanks", "intent": "i23", "kind": "light"}
+{"q": "I  want  to  know  what  is  the  customer  lifetime  value  by  cohort  thanks", "intent": "i23", "kind": "light"}
+{"q": "I want to know what is the customer lifetime value by cohort", "intent": "i23", "kind": "light"}
+{"q": "What  is  the  customer  lifetime  value  by  cohort  thanks", "intent": "i23", "kind": "light"}
+{"q": "What is the customer lifetime value by cohort?", "intent": "i23", "kind": "exact"}
+{"q": "LTV for each signup cohort", "intent": "i23", "kind": "hard"}
+{"q": "Can you show me which Discount Codes Generated The Most Revenue", "intent": "i24", "kind": "light"}
+{"q": "Could you find which discount codes generated the most revenue thanks", "intent": "i24", "kind": "light"}
+{"q": "Hey, which discount codes generated the most revenue?", "intent": "i24", "kind": "light"}
+{"q": "I want to know which discount codes generated the most revenue??", "intent": "i24", "kind": "light"}
+{"q": "Please tell me which discount codes generated the most revenue please", "intent": "i24", "kind": "light"}
+{"q": "Which discount codes generated the most revenue?", "intent": "i24", "kind": "exact"}
+{"q": "Coupons that drove the highest sales", "intent": "i24", "kind": "hard"}
+{"q": "Can you show me how many invoices are overdue by more than 30 days", "intent": "i25", "kind": "light"}
+{"q": "Can you show me how many invoices are overdue by more than 30 days thanks", "intent": "i25", "kind": "light"}
+{"q": "Hey, how many invoices are overdue by more than 30 days??", "intent": "i25", "kind": "light"}
+{"q": "How many invoices are overdue by more than 30 days?", "intent": "i25", "kind": "exact"}
+{"q": "I want to know how Many Invoices Are Overdue By More Than 30 Days?", "intent": "i25", "kind": "light"}
+{"q": "Please tell me how Many Invoices Are Overdue By More Than 30 Days??", "intent": "i25", "kind": "light"}
+{"q": "Unpaid bills older than a month", "intent": "i25", "kind": "hard"}
+{"q": "Can  you  show  me  what  is  year  over  year  growth  in  subscriptions?", "intent": "i26", "kind": "light"}
+{"q": "I want to know what Is The Year Over Year Growth In Subscriptions??", "intent": "i26", "kind": "light"}
+{"q": "I want to know what is year over year growth in subscriptions please", "intent": "i26", "kind": "light"}
+{"q": "Please  tell  me  what  Is  The  Year  Over  Year  Growth  In  Subscriptions  please", "intent": "i26", "kind": "light"}
+{"q": "Please tell me what is the year over year growth in subscriptions please", "intent": "i26", "kind": "light"}
+{"q": "What is the year over year growth in subscriptions?", "intent": "i26", "kind": "exact"}
+{"q": "Subscription increase compared with the same period last year", "intent": "i26", "kind": "hard"}
+{"q": "Can  you  show  me  sHOW  THE  TOP  3  CATEGORIES  BY  UNITS  SOLD  thanks", "intent": "i27", "kind": "light"}
+{"q": "Could you find sHOW THE TOP 3 CATEGORIES BY UNITS SOLD", "intent": "i27", "kind": "light"}
+{"q": "Could you find sHOW THE TOP 3 CATEGORIES BY UNITS SOLD thanks", "intent": "i27", "kind": "light"}
+{"q": "Hey, show top 3 categories by units sold", "intent": "i27", "kind": "light"}
+{"q": "Show the top 3 categories by units sold", "intent": "i27", "kind": "exact"}
+{"q": "Show top 3 categories by units sold please", "intent": "i27", "kind": "light"}
+{"q": "Three best selling categories by quantity", "intent": "i27", "kind": "hard"}
+{"q": "Hey,  what  percentage  of  orders  used  express  shipping", "intent": "i28", "kind": "light"}
+{"q": "I want to know what percentage of orders used express shipping", "intent": "i28", "kind": "light"}
+{"q": "I want to know what percentage of orders used express shipping please", "intent": "i28", "kind": "light"}
+{"q": "Please tell me what percentage of orders used express shipping??", "intent": "i28", "kind": "light"}
+{"q": "What percentage of orders used express shipping?", "intent": "i28", "kind": "exact"}
+{"q": "what percentage of orders used express shipping thanks", "intent": "i28", "kind": "light"}
+{"q": "Share of orders sent with fast delivery", "intent": "i28", "kind": "hard"}
+{"q": "Can you show me which Stores Missed Their Sales Target In Q2?", "intent": "i29", "kind": "light"}
+{"q": "Hey, which Stores Missed Their Sales Target In Q2??", "intent": "i29", "kind": "light"}
+{"q": "Hey, which stores missed their sales target in Q2 please", "intent": "i29", "kind": "light"}
+{"q": "Please  tell  me  which  stores  missed  their  sales  target  in  Q2  please", "intent": "i29", "kind": "light"}
+{"q": "Please tell me which stores missed their sales target in Q2 thanks", "intent": "i29", "kind": "light"}
+{"q": "Which stores missed their sales target in Q2?", "intent": "i29", "kind": "exact"}
+{"q": "Branches below quota in the second quarter", "intent": "i29", "kind": "hard"}
+{"q": "What are the top 5 customers by revenue in 2024?", "intent": "n0", "kind": "exact"}
+{"q": "What are the top 10 customers by revenue in 2023?", "intent": "n1", "kind": "exact"}
+{"q": "How many orders were not shipped late last month?", "intent": "n2", "kind": "exact"}
+{"q": "Show monthly active users for the last 12 months", "intent": "n3", "kind": "exact"}
+{"q": "List suppliers with delivery delays over 10 days", "intent": "n4", "kind": "exact"}
+{"q": "What was total revenue in April 2025?", "intent": "n5", "kind": "exact"}
+{"q": "What are the 10 most viewed product pages?", "intent": "n6", "kind": "exact"}
+{"q": "How many customers never made a repeat purchase in 2024?", "intent": "n7", "kind": "exact"}
+{"q": "Show daily revenue for the last 7 days", "intent": "n8", "kind": "exact"}
+{"q": "Show the top 5 categories by units sold", "intent": "n9", "kind": "exact"}

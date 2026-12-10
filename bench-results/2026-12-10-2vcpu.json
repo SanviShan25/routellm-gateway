@@ -1,0 +1,84 @@
+{
+  "cache": {
+    "by_kind": [
+      {
+        "hits": 527,
+        "kind": "exact",
+        "requests": 538
+      },
+      {
+        "hits": 211,
+        "kind": "hard",
+        "requests": 239
+      },
+      {
+        "hits": 1192,
+        "kind": "light",
+        "requests": 1223
+      }
+    ],
+    "errors": 0,
+    "exact_hit_rate": 0.3655,
+    "false_hits": 0,
+    "hit_rate": 0.965,
+    "ideal_hit_rate": 0.98,
+    "novel_rephrasings": [
+      {
+        "hits": 28,
+        "kind": "exact",
+        "requests": 28
+      },
+      {
+        "hits": 0,
+        "kind": "hard",
+        "requests": 25
+      },
+      {
+        "hits": 106,
+        "kind": "light",
+        "requests": 111
+      }
+    ],
+    "requests": 2000,
+    "semantic_hit_rate": 0.5995
+  },
+  "latency": {
+    "concurrency": 32,
+    "errors": {
+      "direct": 0,
+      "gateway": 0
+    },
+    "p99_added_ms": 5.1839999999999975,
+    "percentiles": [
+      {
+        "added_ms": 1.088000000000001,
+        "direct_ms": 51.615,
+        "gateway_ms": 52.703,
+        "percentile": "p50"
+      },
+      {
+        "added_ms": 2.496000000000002,
+        "direct_ms": 52.287,
+        "gateway_ms": 54.783,
+        "percentile": "p90"
+      },
+      {
+        "added_ms": 5.1839999999999975,
+        "direct_ms": 52.831,
+        "gateway_ms": 58.015,
+        "percentile": "p99"
+      },
+      {
+        "added_ms": 7.744,
+        "direct_ms": 53.183,
+        "gateway_ms": 60.927,
+        "percentile": "p99.9"
+      }
+    ],
+    "requests": 5000,
+    "throughput_rps": {
+      "direct": 615.6713575943893,
+      "gateway": 601.4774472113145
+    }
+  }
+}

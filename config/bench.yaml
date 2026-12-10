@@ -1,0 +1,17 @@
+# Benchmark config: the gateway's full default pipeline (Redis limits, PII redaction,
+# semantic cache) in front of the mock provider. Used by scripts/bench.sh.
+server: { listen: 127.0.0.1:8080, admin_key: bench-admin }
+providers:
+  - { name: mock-openai,    kind: openai,    base_url: "http://127.0.0.1:9000/v1" }
+  - { name: mock-anthropic, kind: anthropic, base_url: "http://127.0.0.1:9000/v1" }
+models:
+  - { id: bench-direct,      provider: mock-openai,    upstream_model: gpt-4o-mini, input_per_mtok: 0.15, output_per_mtok: 0.6, quality: 70 }
+  - { id: mock-claude-haiku, provider: mock-anthropic, upstream_model: claude-3-5-haiku-latest, input_per_mtok: 0.8, output_per_mtok: 4, quality: 75 }
+routes:
+  - { name: auto, policy: cheapest, min_quality: 65, candidates: [bench-direct, mock-claude-haiku] }
+cache: { enabled: true, similarity_threshold: 0.9, embedder: { kind: hash, dims: 512 } }
+limits: { rpm: 1000000, tpm: 1000000000 }
+storage: { redis_url: "${REDIS_URL:-redis://127.0.0.1:6379}" }
+telemetry: { log_format: json }
+static_teams:
+  - { name: bench, api_keys: ["rlg-bench"], pii_mode: redact, monthly_budget_usd: 100000 }
