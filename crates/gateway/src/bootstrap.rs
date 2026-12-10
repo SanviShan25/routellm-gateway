@@ -73,6 +73,11 @@ pub async fn build(cfg: Config, overrides: Overrides) -> anyhow::Result<Shared> 
         None
     };
 
+    let pii = crate::pii::PiiEngine::new(&cfg.pii)?;
+    if pii.has_presidio() {
+        tracing::info!("PII: built-in detectors + Presidio");
+    }
+
     let usage = overrides.usage.unwrap_or_else(UsageSink::noop);
     Ok(Arc::new(AppState {
         cfg,
@@ -82,6 +87,7 @@ pub async fn build(cfg: Config, overrides: Overrides) -> anyhow::Result<Shared> 
         pg,
         static_teams,
         cache,
+        pii,
         usage,
     }))
 }

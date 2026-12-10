@@ -40,8 +40,19 @@ jobs:
     env:
       REDIS_URL: redis://127.0.0.1:6379
       DATABASE_URL: postgres://routellm:routellm@127.0.0.1:5432/routellm_test
+      PRESIDIO_URL: http://127.0.0.1:5002
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Start Presidio analyzer
+        run: |
+          python -m venv .presidio
+          .presidio/bin/pip install -q presidio-analyzer flask
+          .presidio/bin/python -m spacy download en_core_web_sm
+          nohup .presidio/bin/python scripts/presidio_dev_server.py > presidio.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf localhost:5002/health && break; sleep 1; done
       - run: cargo test --workspace

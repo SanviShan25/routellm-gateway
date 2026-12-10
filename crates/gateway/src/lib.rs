@@ -11,6 +11,7 @@ pub mod error;
 pub mod keys;
 pub mod limits;
 pub mod pg;
+pub mod pii;
 pub mod providers;
 pub mod router;
 pub mod server;

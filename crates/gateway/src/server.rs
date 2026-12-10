@@ -31,6 +31,7 @@ use crate::{
     keys::{extract_key, KeyStore, Principal, Team},
     limits::{Admission, Limiter},
     pg::PgStore,
+    pii::{PiiEngine, PiiError},
     providers::{ChunkStream, ProviderError, Upstream},
     router::{Deployment, Plan, Router},
     telemetry::usage::{UsageEvent, UsageSink},
@@ -45,6 +46,7 @@ pub struct AppState {
     pub pg: Option<Arc<PgStore>>,
     pub static_teams: Vec<Team>,
     pub cache: Option<Arc<SemanticCache>>,
+    pub pii: PiiEngine,
     pub usage: UsageSink,
 }
 
@@ -201,7 +203,7 @@ async fn handle(st: &Shared, headers: &HeaderMap, body: &[u8], ctx: &mut Ctx) ->
     Span::current().record("team", team.name.as_str());
 
     // 2. Parse and plan.
-    let req = ChatRequest::parse(body)?;
+    let mut req = ChatRequest::parse(body)?;
     let model = req.model().to_string();
     ctx.ev.requested_model = model.clone();
     ctx.ev.stream = req.stream();
@@ -249,7 +251,39 @@ async fn handle(st: &Shared, headers: &HeaderMap, body: &[u8], ctx: &mut Ctx) ->
         Err(e) => tracing::error!(error = %e, "limiter unavailable; admitting request"),
     }
 
-    // 5. Cache: exact match, then semantic match within the namespace.
+    // 5. PII: redact (or block) before anything is cached or sent upstream.
+    if team.pii_mode != crate::config::PiiMode::Off {
+        let span = tracing::info_span!(
+            "pii_redaction",
+            mode = team.pii_mode.as_str(),
+            entities = tracing::field::Empty
+        );
+        match st.pii.apply(team.pii_mode, &mut req).instrument(span.clone()).await {
+            Ok(report) => {
+                span.record("entities", report.entities);
+                ctx.ev.pii_entities = report.entities.min(u16::MAX as usize) as u16;
+                ctx.ev.pii_types = report.types;
+            }
+            Err(PiiError::Blocked(types)) => {
+                ctx.ev.pii_types = types.clone();
+                return Err(ApiError::new(
+                    StatusCode::BAD_REQUEST,
+                    "invalid_request_error",
+                    "pii_detected",
+                    format!(
+                        "request contains personal data ({}) and team policy is to block it",
+                        types.join(", ")
+                    ),
+                ));
+            }
+            Err(PiiError::DetectorUnavailable(e)) => {
+                tracing::error!(error = %e, "PII detector unavailable and fail_open is false");
+                return Err(ApiError::unavailable("PII detection unavailable"));
+            }
+        }
+    }
+
+    // 6. Cache: exact match, then semantic match within the namespace.
     let mut cache_pending: Option<Pending> = None;
     if let Some(cache) = &st.cache {
         match cache.bypass_reason(&team, &req, headers) {
@@ -272,7 +306,7 @@ async fn handle(st: &Shared, headers: &HeaderMap, body: &[u8], ctx: &mut Ctx) ->
         }
     }
 
-    // 6. Dispatch with retries and fallbacks, under the whole-request deadline.
+    // 7. Dispatch with retries and fallbacks, under the whole-request deadline.
     let deadline = Duration::from_millis(st.cfg.server.request_timeout_ms);
     let wait_start = Instant::now();
     let dispatched = tokio::time::timeout(deadline, dispatch(st, &plan, &req, ctx)).await;
