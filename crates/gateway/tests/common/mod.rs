@@ -79,13 +79,19 @@ pub async fn start(extra: &str) -> Harness {
 }
 
 pub async fn start_with(mock_cfg: MockConfig, extra: &str) -> Harness {
+    start_opts(mock_cfg, extra, None).await
+}
+
+/// `redis_prefix`: share Redis state between gateways (simulates replicas).
+pub async fn start_opts(mock_cfg: MockConfig, extra: &str, redis_prefix: Option<String>) -> Harness {
     let (mock_url, mock) = mock_llm::spawn(mock_cfg).await;
-    let yaml = base_config(&mock_url, extra);
+    // `{MOCK}` in `extra` is replaced by the mock's URL.
+    let yaml = base_config(&mock_url, &extra.replace("{MOCK}", &mock_url));
     let cfg = Config::from_yaml(&yaml).expect("config");
     let (usage, events) = UsageSink::capture();
     let overrides = Overrides {
         usage: Some(usage),
-        redis_prefix: Some(format!("t-{}", uuid::Uuid::new_v4().simple())),
+        redis_prefix: Some(redis_prefix.unwrap_or_else(|| format!("t-{}", uuid::Uuid::new_v4().simple()))),
     };
     let state = bootstrap::build(cfg, overrides).await.expect("build");
     let app = gateway::server::app(state.clone());

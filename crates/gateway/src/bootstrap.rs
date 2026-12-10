@@ -5,6 +5,10 @@ use std::sync::Arc;
 use anyhow::Context;
 
 use crate::{
+    cache::{
+        store::{CacheStore, MemoryStore, RedisStore},
+        SemanticCache,
+    },
     config::Config,
     keys::{static_team, KeyStore, StaticKeyStore},
     limits::{Limiter, MemoryLimiter, RedisLimiter},
@@ -54,6 +58,21 @@ pub async fn build(cfg: Config, overrides: Overrides) -> anyhow::Result<Shared> 
     };
     let static_teams = cfg.static_teams.iter().map(static_team).collect();
 
+    let cache = if cfg.cache.enabled {
+        let (store, redis_store): (Arc<dyn CacheStore>, Option<Arc<RedisStore>>) = match &redis {
+            Some((client, conn)) => {
+                let r = Arc::new(RedisStore::new(client.clone(), conn.clone(), &prefix));
+                (r.clone(), Some(r))
+            }
+            None => (Arc::new(MemoryStore::default()), None),
+        };
+        let c = SemanticCache::new(cfg.cache.clone(), store, redis_store)?;
+        tracing::info!(embedder = %c.embedder_name(), threshold = cfg.cache.similarity_threshold, "semantic cache enabled");
+        Some(c)
+    } else {
+        None
+    };
+
     let usage = overrides.usage.unwrap_or_else(UsageSink::noop);
     Ok(Arc::new(AppState {
         cfg,
@@ -62,6 +81,7 @@ pub async fn build(cfg: Config, overrides: Overrides) -> anyhow::Result<Shared> 
         limiter,
         pg,
         static_teams,
+        cache,
         usage,
     }))
 }

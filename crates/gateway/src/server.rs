@@ -25,6 +25,7 @@ use tracing::{Instrument, Span};
 
 use crate::{
     api::{ChatRequest, Usage},
+    cache::{Hit, Lookup, Pending, SemanticCache},
     config::{Config, Policy},
     error::ApiError,
     keys::{extract_key, KeyStore, Principal, Team},
@@ -43,6 +44,7 @@ pub struct AppState {
     pub limiter: Arc<dyn Limiter>,
     pub pg: Option<Arc<PgStore>>,
     pub static_teams: Vec<Team>,
+    pub cache: Option<Arc<SemanticCache>>,
     pub usage: UsageSink,
 }
 
@@ -54,6 +56,7 @@ pub fn app(state: Shared) -> axum::Router {
         .route("/v1/models", get(list_models))
         .route("/healthz", get(|| async { "ok" }))
         .route("/admin/breakers", get(breakers))
+        .route("/admin/cache", get(cache_stats))
         .merge(crate::admin::routes())
         .with_state(state)
 }
@@ -78,6 +81,16 @@ async fn list_models(State(st): State<Shared>) -> Json<Value> {
 async fn breakers(State(st): State<Shared>, headers: HeaderMap) -> Result<Json<Value>, ApiError> {
     require_admin(&st, &headers)?;
     Ok(Json(json!({"deployments": st.router.breaker.snapshot()})))
+}
+
+async fn cache_stats(State(st): State<Shared>, headers: HeaderMap) -> Result<Json<Value>, ApiError> {
+    require_admin(&st, &headers)?;
+    Ok(Json(
+        st.cache
+            .as_ref()
+            .map(|c| c.stats())
+            .unwrap_or(json!({"enabled": false})),
+    ))
 }
 
 pub fn require_admin(st: &AppState, headers: &HeaderMap) -> Result<(), ApiError> {
@@ -236,7 +249,30 @@ async fn handle(st: &Shared, headers: &HeaderMap, body: &[u8], ctx: &mut Ctx) ->
         Err(e) => tracing::error!(error = %e, "limiter unavailable; admitting request"),
     }
 
-    // 4. Dispatch with retries and fallbacks, under the whole-request deadline.
+    // 5. Cache: exact match, then semantic match within the namespace.
+    let mut cache_pending: Option<Pending> = None;
+    if let Some(cache) = &st.cache {
+        match cache.bypass_reason(&team, &req, headers) {
+            Some(_) => ctx.ev.cache = "bypass".into(),
+            None => match cache
+                .lookup(&team.id, &req)
+                .instrument(tracing::info_span!("cache_lookup"))
+                .await
+            {
+                Lookup::Hit(hit) => {
+                    let delta = -((est_in + est_out) as i64);
+                    return Ok(respond_hit(st, &principal, *hit, &req, ctx, delta));
+                }
+                Lookup::Miss(p) => {
+                    ctx.ev.cache = "miss".into();
+                    cache_pending = Some(p);
+                }
+                Lookup::Bypass(_) => ctx.ev.cache = "bypass".into(),
+            },
+        }
+    }
+
+    // 6. Dispatch with retries and fallbacks, under the whole-request deadline.
     let deadline = Duration::from_millis(st.cfg.server.request_timeout_ms);
     let wait_start = Instant::now();
     let dispatched = tokio::time::timeout(deadline, dispatch(st, &plan, &req, ctx)).await;
@@ -274,6 +310,8 @@ async fn handle(st: &Shared, headers: &HeaderMap, body: &[u8], ctx: &mut Ctx) ->
         error: None,
         completed: false,
         span: Span::current(),
+        cache_pending,
+        full_response: None,
     };
     let headers_out = response_headers(&dep, &model, finish.ev.attempts);
     match upstream {
@@ -396,6 +434,9 @@ fn respond_full(mut v: Value, mut finish: Finish, headers: Vec<(&'static str, St
         .to_string();
     finish.finish_reason = v["choices"][0]["finish_reason"].as_str().map(String::from);
     finish.completed = true;
+    if finish.cache_pending.is_some() {
+        finish.full_response = Some(v.clone());
+    }
     // Report the name the client asked for, like OpenAI does for aliases.
     v["model"] = Value::String(finish.ev.requested_model.clone());
     let cache_status = finish.ev.cache.clone();
@@ -499,6 +540,9 @@ struct Finish {
     error: Option<String>,
     completed: bool,
     span: Span,
+    cache_pending: Option<Pending>,
+    /// Non-streaming responses are cached as received; streams are reassembled.
+    full_response: Option<Value>,
 }
 
 impl Drop for Finish {
@@ -529,6 +573,18 @@ impl Drop for Finish {
         self.span.record("gen_ai.usage.output_tokens", usage.completion_tokens);
         self.span.record("routellm.cache", ev.cache.as_str());
 
+        // Only clean, complete answers are cached.
+        if let (Some(cache), Some(pending)) = (&self.st.cache, self.cache_pending.take()) {
+            let clean = ev.status == "ok" && self.finish_reason.as_deref() == Some("stop") && !self.content.is_empty();
+            if clean {
+                let response = self
+                    .full_response
+                    .take()
+                    .unwrap_or_else(|| completion_from_stream(&self.content, &ev.requested_model, usage));
+                cache.store(pending, response, &self.dep.id, ev.cost_usd);
+            }
+        }
+
         let st = self.st.clone();
         let team_id = self.principal.team.id.clone();
         let token_delta = (usage.prompt_tokens + usage.completion_tokens) as i64 - (self.est_in + self.est_out) as i64;
@@ -545,4 +601,99 @@ impl Drop for Finish {
             st.usage.emit(ev);
         });
     }
+}
+
+fn completion_from_stream(content: &str, model: &str, usage: Usage) -> Value {
+    json!({
+        "id": format!("chatcmpl-{}", uuid::Uuid::new_v4().simple()),
+        "object": "chat.completion",
+        "created": crate::util::unix_now(),
+        "model": model,
+        "choices": [{"index": 0, "message": {"role": "assistant", "content": content}, "finish_reason": "stop"}],
+        "usage": usage.to_openai(),
+    })
+}
+
+/// Serves a cache hit as JSON or as a synthetic SSE stream, and accounts for it.
+fn respond_hit(
+    st: &Shared,
+    principal: &Principal,
+    hit: Hit,
+    req: &ChatRequest,
+    ctx: &mut Ctx,
+    token_delta: i64,
+) -> Response {
+    let mut v = hit.response;
+    let id = format!("chatcmpl-cache-{}", uuid::Uuid::new_v4().simple());
+    let created = crate::util::unix_now();
+    v["id"] = json!(id);
+    v["created"] = json!(created);
+    v["model"] = json!(req.model());
+    let usage = Usage::from_openai(&v).unwrap_or_default();
+
+    let mut ev = std::mem::take(&mut ctx.ev);
+    ev.cache = "hit".into();
+    ev.cache_similarity = hit.similarity;
+    ev.deployment = hit.deployment.clone();
+    ev.status = "ok".into();
+    ev.http_status = 200;
+    ev.prompt_tokens = usage.prompt_tokens;
+    ev.completion_tokens = usage.completion_tokens;
+    ev.saved_usd = hit.saved_usd;
+    ev.latency_ms = ctx.started.elapsed().as_millis() as u32;
+    ev.overhead_ms = ctx.started.elapsed().saturating_sub(ctx.external_wait).as_secs_f32() * 1000.0;
+    Span::current().record("routellm.cache", "hit");
+    let st2 = st.clone();
+    let team_id = principal.team.id.clone();
+    tokio::spawn(async move {
+        let _ = st2.limiter.adjust_tokens(&team_id, token_delta).await;
+        st2.usage.emit(ev);
+    });
+
+    let mut resp = if req.stream() {
+        let content = v["choices"][0]["message"]["content"].clone();
+        let finish = v["choices"][0]["finish_reason"].clone();
+        let chunk = |delta: Value, finish: Value| {
+            sse_bytes(
+                &json!({"id": id, "object": "chat.completion.chunk", "created": created, "model": req.model(),
+                "choices": [{"index": 0, "delta": delta, "finish_reason": finish}]}),
+            )
+        };
+        let mut parts = vec![
+            chunk(json!({"role": "assistant", "content": ""}), Value::Null),
+            chunk(json!({"content": content}), Value::Null),
+            chunk(json!({}), finish),
+        ];
+        if req.wants_stream_usage() {
+            parts.push(sse_bytes(
+                &json!({"id": id, "object": "chat.completion.chunk", "created": created,
+                "model": req.model(), "choices": [], "usage": usage.to_openai()}),
+            ));
+        }
+        parts.push(Bytes::from_static(b"data: [DONE]\n\n"));
+        Response::builder()
+            .status(StatusCode::OK)
+            .header("content-type", "text/event-stream")
+            .header("cache-control", "no-cache")
+            .body(Body::from_stream(stream::iter(
+                parts.into_iter().map(Ok::<_, std::convert::Infallible>),
+            )))
+            .unwrap()
+    } else {
+        (StatusCode::OK, Json(v)).into_response()
+    };
+    apply_headers(
+        &mut resp,
+        vec![
+            ("x-routellm-cache", "hit".into()),
+            (
+                "x-routellm-cache-match",
+                if hit.exact { "exact".into() } else { "semantic".into() },
+            ),
+            ("x-routellm-cache-similarity", format!("{:.4}", hit.similarity)),
+            ("x-routellm-deployment", hit.deployment),
+            ("x-routellm-requested-model", req.model().to_string()),
+        ],
+    );
+    resp
 }
