@@ -1,0 +1,12 @@
+[workspace]
+resolver = "2"
+members = ["crates/gateway", "crates/mock-llm", "crates/bench"]
+
+[workspace.package]
+edition = "2021"
+license = "MIT"
+authors = ["Sanvi Shan <SanviShan25@users.noreply.github.com>"]
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
