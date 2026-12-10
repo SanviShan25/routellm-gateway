@@ -83,9 +83,11 @@ pub async fn start_with(mock_cfg: MockConfig, extra: &str) -> Harness {
     let yaml = base_config(&mock_url, extra);
     let cfg = Config::from_yaml(&yaml).expect("config");
     let (usage, events) = UsageSink::capture();
-    let state = bootstrap::build(cfg, Overrides { usage: Some(usage) })
-        .await
-        .expect("build");
+    let overrides = Overrides {
+        usage: Some(usage),
+        redis_prefix: Some(format!("t-{}", uuid::Uuid::new_v4().simple())),
+    };
+    let state = bootstrap::build(cfg, overrides).await.expect("build");
     let app = gateway::server::app(state.clone());
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
@@ -162,4 +164,20 @@ pub fn stream_text(data: &[String]) -> String {
         .filter_map(|d| serde_json::from_str::<Value>(d).ok())
         .filter_map(|v| v["choices"][0]["delta"]["content"].as_str().map(String::from))
         .collect()
+}
+
+/// `storage:` section pointing at real Redis/Postgres when the env vars are set.
+/// Returns None when the needed backends are not available (test is skipped).
+pub fn storage(redis: bool, postgres: bool) -> Option<String> {
+    let mut out = String::from("storage:\n");
+    if redis {
+        out.push_str(&format!("  redis_url: \"{}\"\n", std::env::var("REDIS_URL").ok()?));
+    }
+    if postgres {
+        out.push_str(&format!(
+            "  postgres_url: \"{}\"\n",
+            std::env::var("DATABASE_URL").ok()?
+        ));
+    }
+    Some(out)
 }

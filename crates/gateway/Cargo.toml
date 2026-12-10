@@ -33,7 +33,7 @@ serde_yaml = "0.9.34"
 sha2 = "0.11.3"
 thiserror = "2.0.21"
 tokio = { version = "1.54.1", features = ["full"] }
-tokio-postgres = "0.7.19"
+tokio-postgres = { version = "0.7.19", features = ["with-uuid-1"] }
 tokio-stream = "0.1.19"
 tracing = "0.1.44"
 tracing-opentelemetry = "0.34.0"
@@ -44,3 +44,4 @@ uuid = { version = "1.29.3", features = ["v4"] }
 http-body-util = "0.1.5"
 mock-llm = { path = "../mock-llm" }
 tower = { version = "0.5.3", features = ["util"] }
+uuid = { version = "1.29.3", features = ["v4"] }

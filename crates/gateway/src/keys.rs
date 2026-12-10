@@ -34,6 +34,19 @@ pub trait KeyStore: Send + Sync {
     async fn authenticate(&self, api_key: &str) -> anyhow::Result<Option<Principal>>;
 }
 
+pub fn static_team(t: &StaticTeam) -> Team {
+    Team {
+        id: format!("static-{}", t.name),
+        name: t.name.clone(),
+        monthly_budget_usd: t.monthly_budget_usd,
+        rpm: t.rpm,
+        tpm: t.tpm,
+        pii_mode: t.pii_mode,
+        cache_enabled: t.cache_enabled,
+        allowed_models: t.allowed_models.clone(),
+    }
+}
+
 /// Keys from the config file (`static_teams`), hashed in memory.
 pub struct StaticKeyStore {
     by_hash: HashMap<String, Principal>,
@@ -43,16 +56,7 @@ impl StaticKeyStore {
     pub fn new(teams: &[StaticTeam]) -> Self {
         let mut by_hash = HashMap::new();
         for t in teams {
-            let team = Arc::new(Team {
-                id: format!("static-{}", t.name),
-                name: t.name.clone(),
-                monthly_budget_usd: t.monthly_budget_usd,
-                rpm: t.rpm,
-                tpm: t.tpm,
-                pii_mode: t.pii_mode,
-                cache_enabled: t.cache_enabled,
-                allowed_models: t.allowed_models.clone(),
-            });
+            let team = Arc::new(static_team(t));
             for k in &t.api_keys {
                 let hash = sha256_hex(k.as_bytes());
                 by_hash.insert(

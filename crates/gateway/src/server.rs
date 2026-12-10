@@ -27,7 +27,9 @@ use crate::{
     api::{ChatRequest, Usage},
     config::{Config, Policy},
     error::ApiError,
-    keys::{extract_key, KeyStore, Principal},
+    keys::{extract_key, KeyStore, Principal, Team},
+    limits::{Admission, Limiter},
+    pg::PgStore,
     providers::{ChunkStream, ProviderError, Upstream},
     router::{Deployment, Plan, Router},
     telemetry::usage::{UsageEvent, UsageSink},
@@ -38,6 +40,9 @@ pub struct AppState {
     pub cfg: Arc<Config>,
     pub router: Router,
     pub keys: Arc<dyn KeyStore>,
+    pub limiter: Arc<dyn Limiter>,
+    pub pg: Option<Arc<PgStore>>,
+    pub static_teams: Vec<Team>,
     pub usage: UsageSink,
 }
 
@@ -49,6 +54,7 @@ pub fn app(state: Shared) -> axum::Router {
         .route("/v1/models", get(list_models))
         .route("/healthz", get(|| async { "ok" }))
         .route("/admin/breakers", get(breakers))
+        .merge(crate::admin::routes())
         .with_state(state)
 }
 
@@ -211,7 +217,26 @@ async fn handle(st: &Shared, headers: &HeaderMap, body: &[u8], ctx: &mut Ctx) ->
     ctx.ev.policy = format!("{:?}", plan.policy).to_lowercase();
     ctx.ev.cache = "disabled".into();
 
-    // 3. Dispatch with retries and fallbacks, under the whole-request deadline.
+    // 3. Admission: budget, then requests/min and tokens/min. If the limiter backend is
+    //    down we fail open (availability over strictness) and log loudly.
+    match st.limiter.admit(&team, est_in + est_out, &st.cfg.limits).await {
+        Ok(Admission::Ok) => {}
+        Ok(Admission::RateLimited { retry_after_ms, limit }) => {
+            return Err(ApiError::rate_limited(
+                format!("team {} exceeded its {limit}-per-minute limit", team.name),
+                retry_after_ms.div_ceil(1000),
+            ));
+        }
+        Ok(Admission::BudgetExceeded { spent_usd, budget_usd }) => {
+            return Err(ApiError::budget_exceeded(format!(
+                "team {} has spent ${spent_usd:.4} of its ${budget_usd:.2} monthly budget",
+                team.name
+            )));
+        }
+        Err(e) => tracing::error!(error = %e, "limiter unavailable; admitting request"),
+    }
+
+    // 4. Dispatch with retries and fallbacks, under the whole-request deadline.
     let deadline = Duration::from_millis(st.cfg.server.request_timeout_ms);
     let wait_start = Instant::now();
     let dispatched = tokio::time::timeout(deadline, dispatch(st, &plan, &req, ctx)).await;
@@ -464,7 +489,6 @@ struct Finish {
     principal: Principal,
     dep: Arc<Deployment>,
     est_in: u32,
-    #[allow(dead_code)] // used by token-limit correction (M3)
     est_out: u32,
     ev: UsageEvent,
     started: Instant,
@@ -506,8 +530,18 @@ impl Drop for Finish {
         self.span.record("routellm.cache", ev.cache.as_str());
 
         let st = self.st.clone();
-        let _principal = self.principal.clone();
+        let team_id = self.principal.team.id.clone();
+        let token_delta = (usage.prompt_tokens + usage.completion_tokens) as i64 - (self.est_in + self.est_out) as i64;
+        let cost = ev.cost_usd;
         tokio::spawn(async move {
+            if cost > 0.0 {
+                if let Err(e) = st.limiter.add_spend(&team_id, cost).await {
+                    tracing::error!(error = %e, "failed to record spend");
+                }
+            }
+            if let Err(e) = st.limiter.adjust_tokens(&team_id, token_delta).await {
+                tracing::warn!(error = %e, "failed to correct token bucket");
+            }
             st.usage.emit(ev);
         });
     }

@@ -46,7 +46,6 @@ pub struct MockConfig {
     pub token_delay_ms: u64,
 }
 
-
 /// A request the mock received; tests use it to check what the gateway forwarded.
 #[derive(Clone, Debug)]
 pub struct Received {

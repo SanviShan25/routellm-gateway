@@ -9,7 +9,7 @@ async fn main() -> anyhow::Result<()> {
     let cfg = Config::load(&path)?;
     let _guard = telemetry::otel::init(&cfg.telemetry)?;
     let listen = cfg.server.listen.clone();
-    let state = bootstrap::build(cfg, bootstrap::Overrides { usage: None }).await?;
+    let state = bootstrap::build(cfg, bootstrap::Overrides::default()).await?;
     let app = server::app(state);
     let listener = tokio::net::TcpListener::bind(&listen).await?;
     tracing::info!(%listen, config = %path, "routellm-gateway listening");
