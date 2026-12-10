@@ -10,7 +10,7 @@ use crate::{
         SemanticCache,
     },
     config::Config,
-    keys::{static_team, KeyStore, StaticKeyStore},
+    keys::{static_team, ChainKeyStore, KeyStore, StaticKeyStore},
     limits::{Limiter, MemoryLimiter, RedisLimiter},
     pg::PgStore,
     router::Router,
@@ -52,9 +52,11 @@ pub async fn build(cfg: Config, overrides: Overrides) -> anyhow::Result<Shared> 
         Some(url) => Some(Arc::new(PgStore::connect(url).await?)),
         None => None,
     };
+    let static_keys: Arc<dyn KeyStore> = Arc::new(StaticKeyStore::new(&cfg.static_teams));
     let keys: Arc<dyn KeyStore> = match &pg {
-        Some(pg) => pg.clone(),
-        None => Arc::new(StaticKeyStore::new(&cfg.static_teams)),
+        Some(pg) if cfg.static_teams.is_empty() => pg.clone(),
+        Some(pg) => Arc::new(ChainKeyStore(vec![static_keys, pg.clone()])),
+        None => static_keys,
     };
     let static_teams = cfg.static_teams.iter().map(static_team).collect();
 
@@ -78,7 +80,14 @@ pub async fn build(cfg: Config, overrides: Overrides) -> anyhow::Result<Shared> 
         tracing::info!("PII: built-in detectors + Presidio");
     }
 
-    let usage = overrides.usage.unwrap_or_else(UsageSink::noop);
+    let usage = match (overrides.usage, &cfg.telemetry.clickhouse) {
+        (Some(u), _) => u,
+        (None, Some(ch)) => {
+            tracing::info!(url = %ch.url, table = %format!("{}.{}", ch.database, ch.table), "usage events -> ClickHouse");
+            UsageSink::channel(crate::telemetry::clickhouse::spawn(ch.clone())?)
+        }
+        (None, None) => UsageSink::noop(),
+    };
     Ok(Arc::new(AppState {
         cfg,
         router,

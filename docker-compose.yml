@@ -1,0 +1,93 @@
+# One command: docker compose up --build
+#   Gateway   http://localhost:8080   (OpenAI-compatible, demo key: rlg-demo-asksql)
+#   Grafana   http://localhost:3000   (dashboard "RouteLLM Gateway", anonymous admin)
+#   Mock LLM  http://localhost:9000   (fake OpenAI/Anthropic, no API keys needed)
+
+x-healthy: &healthy
+  condition: service_healthy
+
+services:
+  gateway:
+    build: .
+    image: routellm-gateway:local
+    ports: ["8080:8080"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      RUST_LOG: info
+    depends_on:
+      redis: *healthy
+      postgres: *healthy
+      clickhouse: *healthy
+      mock-llm: { condition: service_started }
+      otel-collector: { condition: service_started }
+      presidio-analyzer: { condition: service_started }
+    restart: unless-stopped
+
+  mock-llm:
+    build: .                      # same image as the gateway (BuildKit reuses the build)
+    image: routellm-gateway:local
+    entrypoint: ["mock-llm"]
+    command: []
+    environment:
+      MOCK_LISTEN: 0.0.0.0:9000
+      MOCK_LATENCY_MS: "300"      # time to first token
+      MOCK_TOKEN_DELAY_MS: "15"   # between streamed tokens
+    ports: ["9000:9000"]
+
+  redis:
+    image: redis:7.4-alpine
+    ports: ["6379:6379"]
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 2s, retries: 30 }
+    volumes: [redis-data:/data]
+
+  postgres:
+    image: postgres:16-alpine
+    ports: ["5432:5432"]
+    environment: { POSTGRES_USER: routellm, POSTGRES_PASSWORD: routellm, POSTGRES_DB: routellm }
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U routellm"], interval: 2s, retries: 30 }
+    volumes: [pg-data:/var/lib/postgresql/data]
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    environment:
+      CLICKHOUSE_USER: routellm
+      CLICKHOUSE_PASSWORD: routellm
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports: ["8123:8123"]
+    volumes:
+      - ./migrations/clickhouse:/docker-entrypoint-initdb.d:ro
+      - ch-data:/var/lib/clickhouse
+    healthcheck: { test: ["CMD", "clickhouse-client", "--user", "routellm", "--password", "routellm", "-q", "SELECT 1"], interval: 2s, retries: 60 }
+    ulimits: { nofile: { soft: 262144, hard: 262144 } }
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.115.1
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes: [./deploy/otel-collector.yaml:/etc/otelcol/config.yaml:ro]
+    depends_on: { clickhouse: *healthy }
+
+  presidio-analyzer:
+    image: mcr.microsoft.com/presidio-analyzer:latest
+    # Listens on 3000 inside the network. First start downloads nothing; image ~1.5 GB.
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    ports: ["3000:3000"]
+    environment:
+      GF_INSTALL_PLUGINS: grafana-clickhouse-datasource
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/routellm.json
+    volumes:
+      - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on: { clickhouse: *healthy }
+
+volumes:
+  redis-data:
+  pg-data:
+  ch-data:

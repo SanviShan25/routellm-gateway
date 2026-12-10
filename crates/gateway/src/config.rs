@@ -565,6 +565,16 @@ routes:
     }
 
     #[test]
+    fn shipped_config_files_parse() {
+        for f in ["gateway.docker.yaml", "gateway.local.yaml"] {
+            let path = format!("{}/../../config/{f}", env!("CARGO_MANIFEST_DIR"));
+            let cfg = Config::load(&path).unwrap_or_else(|e| panic!("{f}: {e:#}"));
+            assert!(cfg.cache.enabled, "{f}");
+            assert!(cfg.routes.iter().any(|r| r.name == "auto"), "{f}");
+        }
+    }
+
+    #[test]
     fn missing_env_without_default_is_an_error() {
         assert!(expand_env("${SURELY_NOT_SET_12345}").is_err());
         assert_eq!(expand_env("a${SURELY_NOT_SET_12345:-b}c").unwrap(), "abc");

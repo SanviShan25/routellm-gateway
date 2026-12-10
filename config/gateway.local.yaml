@@ -1,0 +1,20 @@
+# Minimal single-process config: no Redis/Postgres/ClickHouse needed.
+#   cargo run -p mock-llm &                      # fake provider on :9000
+#   cargo run -p gateway -- config/gateway.local.yaml
+server: { listen: 127.0.0.1:8080, admin_key: local-admin }
+providers:
+  - { name: mock-openai,    kind: openai,    base_url: "http://127.0.0.1:9000/v1" }
+  - { name: mock-anthropic, kind: anthropic, base_url: "http://127.0.0.1:9000/v1" }
+  - { name: mock-flaky,     kind: openai,    base_url: "http://127.0.0.1:9000/flaky30/v1" }
+models:
+  - { id: mock-mini,         provider: mock-flaky,     upstream_model: gpt-4o-mini, input_per_mtok: 0.15, output_per_mtok: 0.60, quality: 70 }
+  - { id: mock-claude-haiku, provider: mock-anthropic, upstream_model: claude-3-5-haiku-latest, input_per_mtok: 0.80, output_per_mtok: 4.0, quality: 75 }
+  - { id: mock-gpt-4o,       provider: mock-openai,    upstream_model: gpt-4o, input_per_mtok: 2.50, output_per_mtok: 10.0, quality: 88 }
+routes:
+  - { name: auto,  policy: cheapest, min_quality: 65, candidates: [mock-mini, mock-claude-haiku, mock-gpt-4o] }
+  - { name: smart, policy: best, max_price_per_mtok: 6, candidates: [mock-mini, mock-claude-haiku, mock-gpt-4o] }
+retry: { attempts_per_candidate: 2, max_total_attempts: 4, backoff_ms: 20 }
+cache: { enabled: true, similarity_threshold: 0.9 }
+static_teams:
+  - { name: asksql,     api_keys: ["rlg-demo-asksql"],     monthly_budget_usd: 50, pii_mode: redact }
+  - { name: reviewcrew, api_keys: ["rlg-demo-reviewcrew"], monthly_budget_usd: 50, pii_mode: redact }

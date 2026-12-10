@@ -93,6 +93,21 @@ pub fn extract_key(headers: &axum::http::HeaderMap) -> Option<String> {
         .map(|s| s.trim().to_string())
 }
 
+/// Tries each store in order (config-file keys first, then Postgres).
+pub struct ChainKeyStore(pub Vec<Arc<dyn KeyStore>>);
+
+#[async_trait]
+impl KeyStore for ChainKeyStore {
+    async fn authenticate(&self, api_key: &str) -> anyhow::Result<Option<Principal>> {
+        for s in &self.0 {
+            if let Some(p) = s.authenticate(api_key).await? {
+                return Ok(Some(p));
+            }
+        }
+        Ok(None)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

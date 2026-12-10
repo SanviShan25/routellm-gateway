@@ -56,3 +56,28 @@ jobs:
           nohup .presidio/bin/python scripts/presidio_dev_server.py > presidio.log 2>&1 &
           for i in $(seq 1 60); do curl -sf localhost:5002/health && break; sleep 1; done
       - run: cargo test --workspace
+        env:
+          CH_SAMPLE_OUT: ${{ runner.temp }}/ch_sample.jsonl
+      - name: Validate ClickHouse schema + every Grafana query on a real ClickHouse engine
+        run: |
+          .presidio/bin/pip install -q chdb
+          python scripts/build_dashboard.py && git diff --exit-code deploy/grafana/dashboards
+          .presidio/bin/python scripts/validate_clickhouse.py "${{ runner.temp }}/ch_sample.jsonl"
+
+  compose-smoke:
+    name: docker compose up + smoke test
+    runs-on: ubuntu-latest
+    needs: [lint]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the full stack
+        run: docker compose up -d --build --wait --wait-timeout 900
+      - name: Smoke test
+        run: scripts/smoke.sh
+      - name: Benchmark (short run, mock providers)
+        run: docker compose run --rm --entrypoint bench mock-llm --gateway http://gateway:8080 --direct http://mock-llm:9000 --key rlg-demo-asksql --requests 2000 --concurrency 16 --out /tmp/bench.json
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail 200
+      - if: always()
+        run: docker compose down -v

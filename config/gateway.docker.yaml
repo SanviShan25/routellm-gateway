@@ -1,0 +1,68 @@
+# Gateway config used by docker-compose.yml.
+# Works with no API keys: the `mock-*` deployments point at the bundled mock LLM.
+# Set OPENAI_API_KEY / ANTHROPIC_API_KEY in .env to route to real providers via `real-auto`.
+
+server:
+  listen: 0.0.0.0:8080
+  admin_key: ${ADMIN_KEY:-change-me-admin}
+  request_timeout_ms: 60000
+
+providers:
+  - { name: openai,         kind: openai,    base_url: "https://api.openai.com/v1",   api_key: "${OPENAI_API_KEY:-}" }
+  - { name: anthropic,      kind: anthropic, base_url: "https://api.anthropic.com/v1", api_key: "${ANTHROPIC_API_KEY:-}" }
+  - { name: mock-openai,    kind: openai,    base_url: "http://mock-llm:9000/v1" }
+  - { name: mock-anthropic, kind: anthropic, base_url: "http://mock-llm:9000/v1" }
+  # Fails 30% of requests with 503, to show retries and fallbacks in the dashboard.
+  - { name: mock-flaky,     kind: openai,    base_url: "http://mock-llm:9000/flaky30/v1" }
+
+# Prices in USD per million tokens. Quality is your own 0-100 score (from evals).
+# Real model names and prices change: check your provider's pricing page.
+models:
+  - { id: gpt-4o-mini,        provider: openai,         input_per_mtok: 0.15, output_per_mtok: 0.60, quality: 70 }
+  - { id: gpt-4o,             provider: openai,         input_per_mtok: 2.50, output_per_mtok: 10.0, quality: 88 }
+  - { id: claude-haiku,       provider: anthropic,      upstream_model: claude-3-5-haiku-latest, input_per_mtok: 0.80, output_per_mtok: 4.0, quality: 75 }
+  - { id: mock-mini,          provider: mock-flaky,     upstream_model: gpt-4o-mini, input_per_mtok: 0.15, output_per_mtok: 0.60, quality: 70 }
+  - { id: mock-claude-haiku,  provider: mock-anthropic, upstream_model: claude-3-5-haiku-latest, input_per_mtok: 0.80, output_per_mtok: 4.0, quality: 75 }
+  - { id: mock-gpt-4o,        provider: mock-openai,    upstream_model: gpt-4o, input_per_mtok: 2.50, output_per_mtok: 10.0, quality: 88 }
+
+routes:
+  - { name: auto,      policy: cheapest, min_quality: 65, candidates: [mock-mini, mock-claude-haiku, mock-gpt-4o] }
+  - { name: smart,     policy: best, max_price_per_mtok: 6, candidates: [mock-mini, mock-claude-haiku, mock-gpt-4o] }
+  - { name: real-auto, policy: cheapest, min_quality: 65, candidates: [gpt-4o-mini, claude-haiku, gpt-4o] }
+
+retry:   { attempts_per_candidate: 2, max_total_attempts: 4, backoff_ms: 50 }
+breaker: { failure_threshold: 5, cooldown_ms: 30000 }
+
+cache:
+  enabled: true
+  embedder: { kind: hash, dims: 512 }
+  similarity_threshold: 0.9
+  ttl_seconds: 86400
+
+pii:
+  presidio_url: http://presidio-analyzer:3000
+  presidio_entities: [PERSON, LOCATION]
+  fail_open: true
+
+limits: { rpm: 600, tpm: 500000 }
+
+storage:
+  redis_url: redis://redis:6379
+  postgres_url: postgres://routellm:routellm@postgres:5432/routellm
+
+telemetry:
+  service_name: routellm-gateway
+  otlp_endpoint: http://otel-collector:4318
+  log_format: json
+  clickhouse:
+    url: http://clickhouse:8123
+    user: routellm
+    password: routellm
+    batch_size: 500
+    flush_interval_ms: 2000
+
+# Demo keys so `docker compose up` works immediately. Create real teams and keys
+# through the admin API (see README); those live in Postgres.
+static_teams:
+  - { name: asksql,     api_keys: ["${ASKSQL_KEY:-rlg-demo-asksql}"],     monthly_budget_usd: 50, pii_mode: redact }
+  - { name: reviewcrew, api_keys: ["${REVIEWCREW_KEY:-rlg-demo-reviewcrew}"], monthly_budget_usd: 50, pii_mode: redact }
