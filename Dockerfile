@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # One image, three binaries: routellm-gateway, mock-llm, bench.
-FROM rust:1-slim-bookworm AS build
+FROM rust:1.97-slim-bookworm AS build
 RUN apt-get update && apt-get install -y --no-install-recommends cmake pkg-config && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 COPY . .

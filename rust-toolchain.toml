@@ -1,0 +1,5 @@
+# Same Rust for everyone (laptops, CI, Docker): new clippy lints arrive only when
+# this version is bumped on purpose.
+[toolchain]
+channel = "1.97.0"
+components = ["rustfmt", "clippy"]

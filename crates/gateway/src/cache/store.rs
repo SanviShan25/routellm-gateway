@@ -40,12 +40,8 @@ impl CachedEntry {
         let bytes = base64::engine::general_purpose::STANDARD
             .decode(self.v.as_ref()?)
             .ok()?;
-        Some(
-            bytes
-                .chunks_exact(4)
-                .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]))
-                .collect(),
-        )
+        let (chunks, _rest) = bytes.as_chunks::<4>();
+        Some(chunks.iter().map(|c| f32::from_le_bytes(*c)).collect())
     }
 }
 
